@@ -151,3 +151,4 @@
 #TimerClock { font-size: 2em; font-weight: bold; font-family: monospace; }
 #TimerNote { margin-left: 1em; color: grey; }
 #GuardMsg { color: #db2828; margin-top: 0.5em; min-height: 1.2em; }
+#SaveAgain { margin-top: 0.5em; color: grey; font-size: 0.9em; }

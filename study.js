@@ -8,6 +8,8 @@ var blockRunning = false;
 var blockStart = null;   // set on the first keystroke
 var blockMs = 0;
 var timerId = null;
+var lastName = "";      // file name + data from the last block, for the save buttons
+var lastTrials = [];
 
 // can't type until a block is set up
 $("#Transcribe").prop("disabled", true);
@@ -62,6 +64,7 @@ $("#StartBlock").click(function () {
 
     // hide the setup while the block runs so the phone screen isn't cluttered
     $("#StudySetup").hide();
+    $("#SaveAgain").hide();
     $("#Transcribe").prop("disabled", false).focus();
     $("#Next").prop("disabled", false);
 });
@@ -114,15 +117,27 @@ function endBlock() {
     });
 
     // same file formats as TextTest++ so our analysis scripts still work
-    var name = id + "_" + condition;
-    download(name + ".json", JSON.stringify(trials, null, "\t"));
-    download(name + ".csv", JsonToCSV(trials));
+    // json first since it's the one the analysis needs (has StartSec + the typed text)
+    // iphone safari only lets one auto download through, so the csv goes a bit later
+    // and there are save buttons as a backup
+    lastName = id + "_" + condition;
+    lastTrials = trials;
+    saveJson();
+    setTimeout(saveCsv, 1500);
+    $("#SaveAgain").show();
     CurrentJson = trials;  // so the old Download/Analyze buttons still work too
 
-    $("#Present").html("Time's up! " + trials.length + " phrases saved as " + name + ".json and .csv");
+    $("#Present").html("Time's up! " + trials.length + " phrases saved as " + lastName + ".json and .csv");
     $("#TimerNote").text("Block done. Change the condition and press Start block for the next one.");
 
     // TODO (feature 5): show the fatigue/comfort/grip ratings form here
 
     $("#StudySetup").show();
 }
+
+function saveJson() { download(lastName + ".json", JSON.stringify(lastTrials, null, "\t")); }
+function saveCsv() { download(lastName + ".csv", JsonToCSV(lastTrials)); }
+
+// backup buttons in case a download got blocked (tapping a button always works)
+$("#SaveJson").click(saveJson);
+$("#SaveCsv").click(saveCsv);
