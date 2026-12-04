@@ -38,7 +38,7 @@ $.ajax({
     Allphrases = allphrases;    
 //    shuffle(allphrases);
     PresentString = allphrases[phrasecount].replace(/^\s+|\s+$/g, '');
-    $('#Present').html(PresentString);
+    // study.js shows the setup message until a block starts
 }
 });
 
@@ -184,6 +184,13 @@ $("#Transcribe").keypress(function(){
 
 $("#Next").click(function() {
     if ( !$("#Transcribe").val() ) return;
+    // enter guard (feature 4): ignore Next/Enter if they barely typed the phrase
+    // (this is how phrases got skipped in the first study)
+    if ($("#Transcribe").val().trim().length < 0.6 * PresentString.length) {
+        $("#GuardMsg").text("Finish typing the phrase before going to the next one");
+        return;
+    }
+    $("#GuardMsg").text("");
     res = getGuessResult(PresentString, tsequence[tsequence.length - 1]);
     ItemLog = ("<p>Change Result: INF " + res[0] + " IF " + IF + " C " + res[1] + "</p>" + ItemLog);
     

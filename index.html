@@ -37,6 +37,35 @@
     <div id="main-sec" >
 
         <div class="ui text container">
+            <!-- study setup (feature 1) -->
+            <div class="ui segment" id="StudySetup">
+                <div class="ui form">
+                    <div class="three fields">
+                        <div class="field">
+                            <label>Participant ID</label>
+                            <input type="text" id="ParticipantId" placeholder="P08">
+                        </div>
+                        <div class="field">
+                            <label>Condition</label>
+                            <select id="Condition">
+                                <option value="withring">With ring</option>
+                                <option value="withoutring">No ring</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>Block length (minutes)</label>
+                            <input type="number" id="BlockMinutes" value="5" min="1">
+                        </div>
+                    </div>
+                    <button class="ui primary button" id="StartBlock">Start block</button>
+                    <span id="OrderHint">Odd IDs do ring first, even IDs do no ring first</span>
+                </div>
+            </div>
+            <!-- countdown (feature 2) -->
+            <div class="ui segment" id="Timer" style="display:none">
+                <span id="TimerClock">5:00</span>
+                <span id="TimerNote"></span>
+            </div>
             <div class="ui segment" id="Present">Loading...</div>
             <textarea class="ui raised segment" id="Transcribe" spellcheck="false"></textarea>
             <div class="ui fitted divider" style="border-color:white;"></div>
@@ -51,6 +80,7 @@
                 </div>
                 <button class="ui green button" id="Next">Next</button>
             </div>
+            <div id="GuardMsg"></div>
         </div>
         
         <div class="ui text container" id="SettingDevider">
@@ -477,5 +507,6 @@
       crossorigin="anonymous"></script>
     <script src="semantic/dist/semantic.min.js"></script>
     <script src="main.js"></script>
+    <script src="study.js"></script>
 </body>
 </html>
