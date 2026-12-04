@@ -38,7 +38,7 @@ $.ajax({
     Allphrases = allphrases;    
 //    shuffle(allphrases);
     PresentString = allphrases[phrasecount].replace(/^\s+|\s+$/g, '');
-    // study.js shows the setup message until a block starts
+    // don't show a phrase yet, study.js shows the setup message until a block starts
 }
 });
 
@@ -184,8 +184,8 @@ $("#Transcribe").keypress(function(){
 
 $("#Next").click(function() {
     if ( !$("#Transcribe").val() ) return;
-    // enter guard (feature 4): ignore Next/Enter if they barely typed the phrase
-    // (this is how phrases got skipped in the first study)
+    // enter guard (feature 4): don't let them hit next/enter if they barely typed anything
+    // this is how a bunch of phrases got skipped in the first study
     if ($("#Transcribe").val().trim().length < 0.6 * PresentString.length) {
         $("#GuardMsg").text("Finish typing the phrase before going to the next one");
         return;

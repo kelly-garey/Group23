@@ -1,20 +1,20 @@
-// study.js - our additions for the sustained typing study
-// 1. participant id + condition setup, files get named automatically
-// 2. timed block (default 5 min), timer starts on first keystroke, auto downloads at the end
-// 3. phrases shuffled by participant id, ring and no ring get different halves so nothing repeats
-// 4. (enter guard lives in main.js inside the Next click handler)
+// study.js - all the new stuff for the sustained typing study
+// 1. setup for participant id + condition, files name themselves
+// 2. timed block (5 min by default), timer kicks off on the first keystroke and auto downloads when it's done
+// 3. phrases get shuffled by participant id, ring and no ring get different halves so nothing repeats
+// 4. the enter guard is over in main.js in the Next click handler
 
 var blockRunning = false;
-var blockStart = null;   // set on the first keystroke
+var blockStart = null;   // gets set once they start typing
 var blockMs = 0;
 var timerId = null;
 
-// can't type until a block is set up
+// lock typing until someone hits Start block
 $("#Transcribe").prop("disabled", true);
 $("#Next").prop("disabled", true);
 $("#Present").html("Enter a participant ID and condition, then press Start block");
 
-// turns "P08" or "8" into a number we can use as a shuffle seed
+// turns stuff like "P08" or "8" into a number for the shuffle seed
 function seedFromId(id) {
     var digits = id.replace(/\D/g, "");
     if (digits) return parseInt(digits, 10);
@@ -23,9 +23,9 @@ function seedFromId(id) {
     return sum;
 }
 
-// same id always gets the same order, ring gets the first half, no ring gets the second half
+// same id = same order every time. ring gets the first half, no ring gets the second half
 function phrasesFor(id, condition) {
-    // sort first so it doesn't matter if someone hit the old shuffle button
+    // sort first so it doesn't matter if someone already hit the old shuffle button
     var list = Allphrases.map(function (p) { return p.trim(); })
                          .filter(function (p) { return p.length > 0; })
                          .sort();
@@ -42,7 +42,7 @@ $("#StartBlock").click(function () {
     if (!(minutes > 0)) { alert("Block length has to be more than 0"); return; }
     if (Allphrases.length === 0) { alert("Phrases are still loading, try again in a second"); return; }
 
-    // reset everything from TextTest++ so each block starts clean
+    // wipe all the old TextTest++ stuff so every block starts fresh
     allphrases = phrasesFor(id, condition);
     phrasecount = 0;
     totalcount = 0;
@@ -60,13 +60,13 @@ $("#StartBlock").click(function () {
     $("#Timer").show();
     $("#TimerNote").text("Timer starts when the participant starts typing");
 
-    // hide the setup while the block runs so the phone screen isn't cluttered
+    // hide the setup during the block so the phone screen isn't cluttered
     $("#StudySetup").hide();
     $("#Transcribe").prop("disabled", false).focus();
     $("#Next").prop("disabled", false);
 });
 
-// start the clock on the first keystroke, not when the button is pressed
+// clock only starts once they actually start typing, not when you hit the button
 $("#Transcribe").on("input", function () {
     if (blockRunning && blockStart === null) {
         blockStart = Date.now();
@@ -102,8 +102,8 @@ function endBlock() {
     var id = $("#ParticipantId").val().trim().toUpperCase();
     var condition = $("#Condition").val();
 
-    // tag every trial so we can tell which minute it was typed in later
-    // (the phrase they were in the middle of when time ran out doesn't count)
+    // tag each phrase with when it was typed so we can do first minute vs last minute later
+    // whatever phrase they were in the middle of when time ran out just gets tossed
     var trials = AllJson.map(function (t) {
         t.Participant = id;
         t.Condition = condition;
@@ -113,11 +113,11 @@ function endBlock() {
         return t;
     });
 
-    // same file formats as TextTest++ so our analysis scripts still work
+    // keeping the same file formats as TextTest++ so our analysis scripts don't break
     var name = id + "_" + condition;
     download(name + ".json", JSON.stringify(trials, null, "\t"));
     download(name + ".csv", JsonToCSV(trials));
-    CurrentJson = trials;  // so the old Download/Analyze buttons still work too
+    CurrentJson = trials;  // so the old Download/Analyze buttons still work
 
     $("#Present").html("Time's up! " + trials.length + " phrases saved as " + name + ".json and .csv");
     $("#TimerNote").text("Block done. Change the condition and press Start block for the next one.");
