@@ -1,3 +1,36 @@
+# Group 23 — Smartphone Grip-Ring Sustained Typing Study
+
+A modified version of **TextTest++** for a Georgia Tech OMSCS Mobile and Ubiquitous Computing group project. This application supports a timed, one-handed smartphone text-entry experiment comparing typing **with** and **without** a grip ring.
+
+**Live application:** https://kelly-garey.github.io/Group23/  
+**Project source:** https://github.com/kelly-garey/Group23  
+**Original TextTest++ project:** https://github.com/DrustZ/TextTestPP
+
+> **Research software:** This is a course-project adaptation of TextTest++, not an official release of the original application. It is provided for educational and experimental use, without warranty.
+
+## Project overview
+
+Our project builds on the study *Put a Ring on It: Text Entry Performance on a Grip Ring Attached Smartphone* (Shen, Rakhmetulla, and Arif, 2018). In addition to replicating a seated ring/no-ring comparison, the group developed a follow-up study asking whether typing performance changes over a **five-minute sustained-typing block** and whether that pattern differs with a grip ring.
+
+The updated application uses TextTest++'s existing transcription-sequence and text-entry metrics infrastructure, with additional participant setup, timed blocks, experimental-condition labels, controlled phrase selection, and automatic data export.
+
+## What's different from the original TextTest++?
+
+The sustained-typing extensions were initially implemented by **Hasan Shaikh** for **Group 23**, using the original TextTest++ codebase. The principal changes are:
+
+| Feature | Implementation |
+| --- | --- |
+| Participant and condition setup | Enter a participant ID, select **With ring** or **No ring**, and specify a block length (default: five minutes). |
+| Timed typing block | The countdown starts upon the first detected text input rather than when **Start block** is pressed. Typing and the **Next** control are disabled when the timer expires. |
+| Automatic session exports | At block completion, the browser attempts to download both JSON and CSV files with participant/condition-based filenames. |
+| Time-relative trial metadata | Each **completed** trial in the JSON includes the participant ID, condition, configured block length, and start/end times relative to the block timer. |
+| Reproducible phrase ordering | Phrases are sorted, shuffled using a seed derived from the participant ID, and split into separate ring and no-ring subsets to avoid repeating the same phrase across the two conditions for that ID. |
+| Minimum-entry guard | **Next** is blocked until the entered text reaches at least 60% of the target phrase's character length. This is a length check, **not** a correctness check. |
+| Condition-order guidance | The interface recommends ring first for odd-numbered participant IDs and no ring first for even-numbered IDs. The order is **not enforced** by the code. |
+
+TextTest++'s underlying event history, transcription-sequence model, error measures, and existing analysis controls remain part of the application.
+
+
 # TextTestPP
 TextTest++ for text entry experiments (using the T-seq model) and Throughput calculation 
 
